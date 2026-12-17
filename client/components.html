@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accessible Components</title>
+</head>
+<body>
+<header><h1>Accessible Components</h1>
+<nav aria-label="Main navigation"><a href="index.html">Back to Home</a></nav>
+</header>
+<main>
+<section aria-labelledby="form-heading">
+<h2 id="form-heading">Accessible Form Component</h2>
+<form action="#" method="post">
+<fieldset><legend>Feedback</legend>
+<label for="rating">Rating</label>
+<select id="rating" name="rating"><option value="good">Good</option><option value="bad">Needs Fix</option></select>
+<label for="comments">Comments</label>
+<textarea id="comments" name="comments" rows="3" aria-describedby="help-text"></textarea>
+<p id="help-text">Please describe the accessibility issue.</p>
+</fieldset>
+<button type="submit">Send Feedback</button>
+</form>
+</section>
+<section aria-labelledby="modal-heading">
+<h2 id="modal-heading">Accessible Modal Component</h2>
+<button type="button" aria-haspopup="dialog" onclick="document.getElementById('demo-dialog').showModal()">Open Demo Modal</button>
+<dialog id="demo-dialog" aria-labelledby="demo-title">
+<h3 id="demo-title">Demo Modal</h3>
+<p>This modal can be closed with Escape key.</p>
+<button type="button" onclick="document.getElementById('demo-dialog').close()">Close</button>
+</dialog>
+</section>
+</main>
+<footer><p>Components for Accessibility Audit</p></footer>
+</body>
+</html>
