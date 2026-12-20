@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - ShopEasy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>ShopEasy Admin ⚙️</h1><a href="index.html">← Back to Store</a></header>
+<main>
+<h2>Add / Manage Products (CRUD)</h2>
+<input id="title" type="text" placeholder="Product Title">
+<input id="price" type="number" placeholder="Price">
+<input id="category" type="text" placeholder="Category">
+<button onclick="addProduct()" class="btn-primary">Add Product</button>
+<p id="msg"></p>
+<h3>My Products</h3>
+<div id="list"></div>
+</main>
+<script>
+function getCustom(){return JSON.parse(localStorage.getItem("custom_products")||"[]");}
+function render(){
+  const list=getCustom();
+  document.getElementById("list").innerHTML=list.length===0?"<p>No custom products yet.</p>":list.map((p,i)=>`<div class="card"><h3>${p.title}</h3><p>$${p.price} | ${p.category}</p><button onclick="del(${i})">Delete</button></div>`).join("");
+}
+function addProduct(){
+  const title=document.getElementById("title").value;
+  const price=document.getElementById("price").value;
+  const category=document.getElementById("category").value||"general";
+  if(!title||!price){document.getElementById("msg").textContent="Enter title & price";return;}
+  const list=getCustom(); list.push({title,price,category});
+  localStorage.setItem("custom_products",JSON.stringify(list));
+  document.getElementById("msg").textContent="Product added! ✅";
+  render();
+}
+function del(i){const l=getCustom();l.splice(i,1);localStorage.setItem("custom_products",JSON.stringify(l));render();}
+render();
+</script>
+</body>
+</html>
