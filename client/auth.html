@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - ShopEasy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>ShopEasy 🛍️</h1><a href="index.html">← Back to Store</a></header>
+<main>
+<h2>Login / Signup</h2>
+<input id="name" type="text" placeholder="Your Name (for Signup)">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()" class="btn-primary">Login</button>
+<button onclick="signup()">Signup</button>
+<p id="msg"></p>
+</main>
+<script>
+function login(){
+  const email=document.getElementById("email").value;
+  const pass=document.getElementById("password").value;
+  if(!email||!pass){document.getElementById("msg").textContent="Please enter email & password";return;}
+  localStorage.setItem("user",JSON.stringify({email}));
+  document.getElementById("msg").textContent="Login successful! Redirecting...";
+  setTimeout(()=>location.href="index.html",1000);
+}
+function signup(){
+  const name=document.getElementById("name").value;
+  const email=document.getElementById("email").value;
+  const pass=document.getElementById("password").value;
+  if(!name||!email||!pass){document.getElementById("msg").textContent="Please fill all fields";return;}
+  localStorage.setItem("user",JSON.stringify({name,email}));
+  document.getElementById("msg").textContent="Account created! Redirecting...";
+  setTimeout(()=>location.href="index.html",1000);
+}
+</script>
+</body>
+</html>
