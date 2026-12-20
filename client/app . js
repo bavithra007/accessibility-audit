@@ -1,0 +1,63 @@
+// app.js - DOM Logic, Search, Filter, Sort, State
+import { fetchProducts, fetchCategories } from "./api.js";
+
+let allProducts = [];
+let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+let currentCategory = "all";
+let currentSort = "default";
+
+const grid = document.getElementById("product-grid");
+const searchInput = document.getElementById("search");
+const sortSelect = document.getElementById("sort");
+const tabs = document.getElementById("category-tabs");
+const errorBanner = document.getElementById("error-banner");
+const cartCount = document.getElementById("cart-count");
+
+function showLoading(){
+  if(grid) grid.innerHTML = "<p>Loading products... ⏳</p>";
+}
+function showError(msg){
+  if(errorBanner){ errorBanner.textContent = msg; errorBanner.style.display = "block"; }
+}
+function render(products){
+  if(!grid) return;
+  if(products.length === 0){ grid.innerHTML = "<p>No products found.</p>"; return; }
+  grid.innerHTML = products.map(p => `
+    <article class="card">
+      <h3>${p.title.slice(0,40)}</h3>
+      <p>${p.category} | ⭐ ${p.rating?.rate || 4}</p>
+      <p class="value">$${p.price}</p>
+      <button onclick="addToCart(${p.id})" class="btn-primary">Add to Cart</button>
+    </article>`).join("");
+}
+function getFiltered(){
+  let list = [...allProducts];
+  const q = (searchInput?.value || "").toLowerCase();
+  if(q) list = list.filter(p => p.title.toLowerCase().includes(q));
+  if(currentCategory !== "all") list = list.filter(p => p.category === currentCategory);
+  if(currentSort === "price-low") list.sort((a,b) => a.price - b.price);
+  if(currentSort === "price-high") list.sort((a,b) => b.price - a.price);
+  if(currentSort === "name") list.sort((a,b) => a.title.localeCompare(b.title));
+  return list;
+}
+window.addToCart = (id) => {
+  cart.push(id);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  localStorage.setItem("user_pref_sort", currentSort);
+  if(cartCount) cartCount.textContent = cart.length;
+  alert("Added to cart! Total: " + cart.length);
+};
+async function init(){
+  showLoading();
+  try{
+    allProducts = await fetchProducts();
+    const cats = await fetchCategories();
+    if(tabs) tabs.innerHTML = `<button onclick="setCat('all')">All</button>` + cats.map(c => `<button onclick="setCat('${c}')">${c}</button>`).join("");
+    if(cartCount) cartCount.textContent = cart.length;
+    render(allProducts);
+  }catch(e){ showError("Failed to load products. Please check internet and retry."); }
+}
+window.setCat = (c) => { currentCategory = c; render(getFiltered()); };
+searchInput?.addEventListener("input", () => render(getFiltered()));
+sortSelect?.addEventListener("change", (e) => { currentSort = e.target.value; render(getFiltered()); });
+document.addEventListener("DOMContentLoaded", init);
